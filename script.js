@@ -1,14 +1,14 @@
 /* =========================================
    THE BUZZZZ DATABASE
-   Live connection to Google Sheets
+   Live connection to Google Sheets & Live Financial Markets
    ========================================= */
 
 const SHEET_ID = "17yh84dkZvJxyUOkxMYAQfyXgOfkBjIgwXI72LdWDRyY";
-const SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json`;
+const SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=0`;
 
+// Manual fallbacks for data that doesn't have a free live API
 const DAILY_DASHBOARD = {
-    date: "12 May 2026",
-    markets: { usd_zar: "18.45", gbp_zar: "23.12", gold: "2,354.20", oil: "82.50" },
+    markets: { gold: "2,354.20", oil: "82.50" },
     lottery: {
         lotto_date: "(Draw: 09 May)", lotto_numbers: [12, 24, 33, 41, 45, 49], lotto_bonus: 7,
         pb_date: "(Draw: 08 May)", pb_numbers: [5, 18, 22, 37, 42], pb_bonus: 14
@@ -26,7 +26,7 @@ const DAILY_DASHBOARD = {
 
 document.addEventListener('DOMContentLoaded', () => {
     
-    // 1. Mobile Menu (Runs immediately)
+    // 1. Mobile Menu 
     const menuToggle = document.getElementById('mobile-menu');
     const navLinks = document.querySelector('.nav-links');
     if(menuToggle) {
@@ -41,15 +41,21 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 2. Fetch Live Data from Google Sheets
+    // 2. Fetch Live News Data from Google Sheets
     fetch(SHEET_URL)
         .then(res => res.text())
         .then(text => {
-            // Extract pure JSON from Google's response wrapper
-            const jsonStr = text.substring(47).slice(0, -2);
+            const start = text.indexOf('{');
+            const end = text.lastIndexOf('}');
+            if (start === -1 || end === -1) throw new Error("Invalid response format from Google.");
+            
+            const jsonStr = text.substring(start, end + 1);
             const json = JSON.parse(jsonStr);
             
-            // Map the spreadsheet rows into our CURRENT_AFFAIRS array
+            if (!json.table || !json.table.rows || json.table.rows.length === 0) {
+                throw new Error("The Google Sheet is empty. Please add a story to Row 2.");
+            }
+
             const CURRENT_AFFAIRS = json.table.rows.map((row, index) => {
                 return {
                     id: "story-" + index,
@@ -59,19 +65,18 @@ document.addEventListener('DOMContentLoaded', () => {
                     description: row.c[3] && row.c[3].v ? row.c[3].v : "No description provided.",
                     full_article: row.c[4] && row.c[4].v ? row.c[4].v : "<p>Story details coming soon.</p>"
                 };
-            }).reverse(); // Reverse so the newest rows appear first
+            }).reverse();
 
-            // 3. Render the website pages with the new live data
+            // 3. Render the website pages
             renderPages(CURRENT_AFFAIRS);
         })
         .catch(err => {
-            console.error("Error loading news from Google Sheets:", err);
+            console.error("Database Connection Error:", err);
             if(document.getElementById('news-container')) {
-                document.getElementById('news-container').innerHTML = "<p style='color:red; font-weight:bold;'>Error connecting to the database. Please ensure your Google Sheet is published to the web (File > Share > Publish to web).</p>";
+                document.getElementById('news-container').innerHTML = `<p style='color:red; font-weight:bold;'>Database Error: ${err.message}</p>`;
             }
         });
 
-    // Function to build a card
     function createNewsCard(news) {
         const bgStyle = news.image ? `background-image: url('${news.image}'); background-size: cover; background-position: center;` : `background-color: #333;`;
         return `
@@ -88,7 +93,6 @@ document.addEventListener('DOMContentLoaded', () => {
         `;
     }
 
-    // Function that runs all your original page logic using the fetched data
     function renderPages(CURRENT_AFFAIRS) {
         
         // --- HOME PAGE LOGIC (index.html) ---
@@ -96,9 +100,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const container = document.getElementById('news-container');
             container.innerHTML = ''; 
             
-            // Show first 6 articles on home page
             const homeArticles = CURRENT_AFFAIRS.filter(n => n.category !== 'Urgent').slice(0, 6);
-            
             if(homeArticles.length > 0) {
                 homeArticles.forEach(news => { container.innerHTML += createNewsCard(news); });
             } else {
@@ -108,14 +110,35 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // --- ECONOMY PAGE LOGIC (economy.html) ---
         if(document.getElementById('usd-zar')) {
-            // Markets
-            document.getElementById('dash-date').innerText = `(${DAILY_DASHBOARD.date})`;
-            document.getElementById('usd-zar').innerText = `R${DAILY_DASHBOARD.markets.usd_zar}`;
-            document.getElementById('gbp-zar').innerText = `R${DAILY_DASHBOARD.markets.gbp_zar}`;
+            
+            // 1. Auto-generate today's date
+            const today = new Date();
+            const dateStr = today.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+            document.getElementById('dash-date').innerText = `(${dateStr})`;
+
+            // 2. Fetch Live Currencies from free API
+            document.getElementById('usd-zar').innerText = "Loading...";
+            document.getElementById('gbp-zar').innerText = "Loading...";
+            
+            fetch('https://open.er-api.com/v6/latest/USD')
+                .then(res => res.json())
+                .then(data => {
+                    const usdZar = data.rates.ZAR.toFixed(2);
+                    const gbpZar = (data.rates.ZAR / data.rates.GBP).toFixed(2);
+                    document.getElementById('usd-zar').innerText = `R${usdZar}`;
+                    document.getElementById('gbp-zar').innerText = `R${gbpZar}`;
+                })
+                .catch(() => {
+                    // Fallback if API fails
+                    document.getElementById('usd-zar').innerText = `R18.50`;
+                    document.getElementById('gbp-zar').innerText = `R23.20`;
+                });
+
+            // 3. Static Commodities
             document.getElementById('gold-price').innerText = `$${DAILY_DASHBOARD.markets.gold}`;
             document.getElementById('oil-price').innerText = `$${DAILY_DASHBOARD.markets.oil}`;
 
-            // Lotto
+            // 4. Lotto
             document.getElementById('lotto-date').innerText = DAILY_DASHBOARD.lottery.lotto_date;
             const lottoContainer = document.getElementById('lotto-balls');
             DAILY_DASHBOARD.lottery.lotto_numbers.forEach(num => { lottoContainer.innerHTML += `<span class="lotto-ball">${num}</span>`; });
@@ -126,7 +149,7 @@ document.addEventListener('DOMContentLoaded', () => {
             DAILY_DASHBOARD.lottery.pb_numbers.forEach(num => { pbContainer.innerHTML += `<span class="lotto-ball">${num}</span>`; });
             pbContainer.innerHTML += `<span class="lotto-ball pb-ball">${DAILY_DASHBOARD.lottery.pb_bonus}</span>`;
             
-            // Fuel
+            // 5. Fuel
             if(document.getElementById('in-95')) {
                 document.getElementById('fuel-date').innerText = `(Updated: ${DAILY_DASHBOARD.fuel.updated})`;
                 document.getElementById('in-95').innerText = `R${DAILY_DASHBOARD.fuel.inland.ulp95.toFixed(2)}`;
@@ -137,7 +160,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.getElementById('coast-d50').innerText = `R${DAILY_DASHBOARD.fuel.coastal.diesel50.toFixed(2)}`;
             }
 
-            // Economy News Grid
+            // 6. Economy News Grid
             const econContainer = document.getElementById('economy-news-container');
             if(econContainer) {
                 econContainer.innerHTML = '';
@@ -162,9 +185,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const catContainer = document.getElementById('cat-news-container');
                 catContainer.innerHTML = '';
                 
-                // Flexible match (ignoring case)
                 const filteredNews = CURRENT_AFFAIRS.filter(n => n.category.toLowerCase() === categoryFilter.toLowerCase());
-                
                 if(filteredNews.length > 0) {
                     filteredNews.forEach(news => { catContainer.innerHTML += createNewsCard(news); });
                 } else {
