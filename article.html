@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Article | The Buzzzz</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="site-header">
+        <div class="logo-container">
+            <h1><a href="index.html" style="color: inherit; text-decoration: none;">The <span class="highlight">buzzzz</span></a></h1>
+        </div>
+        <nav class="main-nav">
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="category.html?cat=Mzansi News">Mzansi News</a></li>
+                <li><a href="category.html?cat=Politics">Politics</a></li>
+                <li><a href="economy.html">Economy</a></li>
+                <li><a href="https://www.facebook.com/profile.php?id=61564538855672&sk=reels_tab" target="_blank">Watch (Reels)</a></li>
+            </ul>
+            <button class="menu-toggle" id="mobile-menu">☰</button>
+        </nav>
+    </header>
+
+    <main class="container" style="max-width: 800px;">
+        <article class="full-article" id="article-container">
+            <h1 id="art-title">Loading Article...</h1>
+            <div class="article-meta">
+                <span class="category-tag" id="art-category" style="position: static; display: inline-block; margin-bottom: 15px;">News</span>
+            </div>
+            <!-- Dynamic Image Container -->
+            <div id="art-image-container" style="width: 100%; height: 400px; background-size: cover; background-position: center; margin-bottom: 30px; display: none;"></div>
+            
+            <div class="article-body" id="art-content">
+                <p>Please wait while we load the story...</p>
+            </div>
+            
+            <div style="margin-top: 40px; border-top: 1px solid #333; padding-top: 20px;">
+                <a href="index.html" class="read-more">⬅ Back to Home</a>
+            </div>
+        </article>
+
+        <div id="error-message" style="display: none; text-align: center; margin-top: 50px;">
+            <h2>Story Not Found</h2>
+            <p>It looks like this link is broken.</p>
+            <a href="index.html" class="read-more" style="margin-top: 20px; display: inline-block;">Return Home</a>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-content">
+            <h2>The <span class="highlight">buzzzz</span></h2>
+            <p>&copy; 2026 The Buzzzz RSA. All rights reserved.</p>
+        </div>
+    </footer>
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Economy & Finance | The Buzzzz</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="site-header">
+        <div class="logo-container">
+            <h1><a href="index.html" style="color: inherit; text-decoration: none;">The <span class="highlight">buzzzz</span></a></h1>
+        </div>
+        <nav class="main-nav">
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="category.html?cat=Mzansi News">Mzansi News</a></li>
+                <li><a href="category.html?cat=Politics">Politics</a></li>
+                <li><a href="economy.html" style="color: var(--brand-yellow);">Economy</a></li>
+                <li><a href="https://www.facebook.com/profile.php?id=61564538855672&sk=reels_tab" target="_blank">Watch (Reels)</a></li>
+            </ul>
+            <button class="menu-toggle" id="mobile-menu">☰</button>
+        </nav>
+    </header>
+
+    <section class="market-dashboard container" style="margin-top: 40px;">
+        <div class="section-title">
+            <h3>RSA Daily Markets & Lotto <span id="dash-date" style="font-size: 1rem; color: var(--text-muted);"></span></h3>
+        </div>
+        <div class="market-grid">
+            <div class="market-card">
+                <h4>Financial Markets</h4>
+                <ul class="market-list">
+                    <li>USD / ZAR: <strong id="usd-zar">R--.--</strong></li>
+                    <li>GBP / ZAR: <strong id="gbp-zar">R--.--</strong></li>
+                    <li>Gold (oz): <strong id="gold-price" class="gold-text">$--.--</strong></li>
+                    <li>Brent Crude: <strong id="oil-price">$--.--</strong></li>
+                </ul>
+            </div>
+            <div class="market-card">
+                <h4>Winning Numbers</h4>
+                <div class="lotto-section">
+                    <h5>Lotto <span id="lotto-date" class="lotto-date-text"></span></h5>
+                    <div id="lotto-balls" class="ball-container"></div>
+                </div>
+                <div class="lotto-section" style="margin-top: 15px;">
+                    <h5>PowerBall <span id="pb-date" class="lotto-date-text"></span></h5>
+                    <div id="pb-balls" class="ball-container"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Fuel Price Dashboard -->
+    <section class="fuel-dashboard container">
+        <div class="section-title">
+            <h3>Official Fuel Prices <span id="fuel-date" style="font-size: 1rem; color: var(--text-muted);"></span></h3>
+        </div>
+        <div class="fuel-grid">
+            <div class="fuel-card">
+                <h4>Inland <span>(Gauteng, etc.)</span></h4>
+                <ul>
+                    <li>ULP 95: <strong id="in-95">R--.--</strong></li>
+                    <li>ULP 93: <strong id="in-93">R--.--</strong></li>
+                    <li>Diesel 50ppm: <strong id="in-d50">R--.--</strong></li>
+                </ul>
+            </div>
+            <div class="fuel-card">
+                <h4>Coastal <span>(Cape Town, KZN, etc.)</span></h4>
+                <ul>
+                    <li>ULP 95: <strong id="coast-95">R--.--</strong></li>
+                    <li>ULP 93: <strong id="coast-93">R--.--</strong></li>
+                    <li>Diesel 50ppm: <strong id="coast-d50">R--.--</strong></li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <main class="container">
+        <div class="section-title">
+            <h3>Latest Economy News</h3>
+        </div>
+        <section class="news-grid" id="economy-news-container">
+            <!-- Injected via JS -->
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-content">
+            <h2>The <span class="highlight">buzzzz</span></h2>
+            <p>&copy; 2026 The Buzzzz RSA. All rights reserved.</p>
+        </div>
+    </footer>
+    <script src="script.js"></script>
+</body>
+</html>
